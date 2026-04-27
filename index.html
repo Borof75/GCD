@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Архив «Чистый код» | Реестр клонов</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
+    </script>
+    <style>
+        :root {
+            --bg: #fafbfc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --discord: #5865F2;
+            --discord-hover: #4752C4;
+            --red: #dc2626;
+            --red-bg: #fef2f2;
+            --red-border: #fecaca;
+            --yellow: #ca8a04;
+            --yellow-bg: #fefce8;
+            --yellow-border: #fef08a;
+            --green: #16a34a;
+            --green-bg: #f0fdf4;
+            --green-border: #bbf7d0;
+            --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+            --radius: 6px;
+            --radius-md: 8px;
+            --transition: 150ms ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            color: var(--text);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            background-image:
+                linear-gradient(rgba(37, 99, 235, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37, 99, 235, 0.015) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        .app-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.25rem;
+        }
+
+        /* Скрытая панель вебхука */
+        .webhook-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+        .webhook-modal-overlay.active {
+            display: flex;
+        }
+        .webhook-modal {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            padding: 1.5rem 1.8rem;
+            width: 90%;
+            max-width: 520px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border);
+        }
+        .webhook-modal h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .webhook-modal .hint {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+            font-style: italic;
+        }
+        .webhook-modal input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.8rem;
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+            margin-bottom: 0.8rem;
+        }
+        .webhook-modal input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+        }
+        .webhook-modal .btn-row {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+        .webhook-status-inline {
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+        .webhook-status-inline.ok {
+            color: var(--green);
+        }
+        .webhook-status-inline.err {
+            color: var(--red);
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding: 0.75rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .brand-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.4px;
+            color: var(--text);
+            text-transform: uppercase;
+        }
+        .brand-version {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        .status-dot {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .status-dot::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 6px rgba(34, 197, 94, 0.4);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+        }
+        .search-wrap input {
+            width: 100%;
+            padding: 0.5rem 0.75rem 0.5rem 2.2rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.825rem;
+            background: var(--surface);
+            color: var(--text);
+            outline: none;
+            transition: var(--transition);
+        }
+        .search-wrap input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+        }
+        .search-wrap::before {
+            content: "🔍";
+            position: absolute;
+            left: 0.6rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8rem;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .btn {
+            padding: 0.5rem 0.9rem;
+            border-radius: var(--radius);
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            white-space: nowrap;
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+        .btn-danger {
+            color: var(--red);
+            border-color: var(--red-border);
+            background: var(--red-bg);
+        }
+        .btn-danger:hover {
+            background: #fee2e2;
+        }
+        .btn-discord {
+            background: var(--discord);
+            color: white;
+            border: none;
+        }
+        .btn-discord:hover {
+            background: var(--discord-hover);
+        }
+        .filter-group {
+            display: flex;
+            gap: 0.3rem;
+            flex-wrap: wrap;
+        }
+        .filter-chip {
+            padding: 0.35rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+        .filter-chip.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .filter-chip:hover:not(.active) {
+            background: #f1f5f9;
+        }
+        .stats-inline {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 0.8rem;
+            margin-left: auto;
+            flex-wrap: wrap;
+        }
+        .stats-inline span {
+            white-space: nowrap;
+        }
+        .stats-inline .warn {
+            color: var(--yellow);
+            font-weight: 600;
+        }
+
+        .table-shell {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .table-shell table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+            font-size: 0.8rem;
+        }
+        .table-shell th {
+            background: #f8fafc;
+            color: var(--text-secondary);
+            padding: 0.6rem 0.8rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            border-bottom: 1px solid var(--border);
+        }
+        .table-shell td {
+            padding: 0.55rem 0.8rem;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+        .table-shell tr:last-child td {
+            border-bottom: none;
+        }
+        .table-shell tr:hover td {
+            background: #fafbfc;
+        }
+        .table-shell tr.warning-row td {
+            background: #fffbeb;
+        }
+        .cell-photo {
+            width: 44px;
+            text-align: center;
+        }
+        .cell-photo img {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+        .cell-photo .placeholder {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            background: #f1f5f9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            border: 1px solid var(--border);
+        }
+        .id-link {
+            color: var(--accent);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .id-link:hover {
+            text-decoration: underline;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+        .badge-clean {
+            background: var(--green-bg);
+            color: var(--green);
+            border: 1px solid var(--green-border);
+        }
+        .badge-suspicious {
+            background: var(--yellow-bg);
+            color: var(--yellow);
+            border: 1px solid var(--yellow-border);
+        }
+        .badge-defective {
+            background: var(--red-bg);
+            color: var(--red);
+            border: 1px solid var(--red-border);
+        }
+        .unit-badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+        .actions {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .actions button {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.25rem 0.45rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+        .actions button:hover {
+            background: #f1f5f9;
+            color: var(--text);
+        }
+        .actions .btn-discord-sm {
+            color: var(--discord);
+            border-color: #c7d2fe;
+            background: #eef2ff;
+        }
+        .actions .btn-discord-sm:hover {
+            background: #e0e7ff;
+            color: var(--discord-hover);
+        }
+        .empty-state td {
+            text-align: center;
+            padding: 2.5rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            padding: 1.5rem 1.8rem;
+            width: 90%;
+            max-width: 560px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border);
+        }
+        .modal h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .form-row {
+            display: flex;
+            gap: 0.8rem;
+            margin-bottom: 0.75rem;
+        }
+        .form-group {
+            flex: 1;
+            margin-bottom: 0.4rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 0.2rem;
+            letter-spacing: 0.4px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.45rem 0.6rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.8rem;
+            background: var(--bg);
+            color: var(--text);
+            font-family: inherit;
+            outline: none;
+            transition: var(--transition);
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.06);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        .photo-row {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.75rem;
+        }
+        .photo-preview {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius);
+            border: 1px dashed var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: var(--bg);
+        }
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .photo-preview .ph-text {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .render-container {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            z-index: -1;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printSection,
+            #printSection * {
+                visibility: visible;
+            }
+            #printSection {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 25px;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            }
+        }
+        .print-card {
+            display: none;
+            background: white;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            max-width: 620px;
+            margin: 1rem auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #1e293b;
+        }
+        .print-card.active {
+            display: block;
+        }
+        .print-card .p-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .print-card .p-photo {
+            width: 72px;
+            height: 72px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .print-card .p-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .print-card .p-id {
+            font-size: 0.8rem;
+            color: #2563eb;
+            font-weight: 600;
+        }
+        .print-card .p-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .print-card .p-field label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 0.5px;
+        }
+        .print-card .p-field span {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .print-card .p-notes {
+            margin-top: 12px;
+            padding: 10px;
+            background: #f8fafc;
+            border-left: 3px solid #2563eb;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        .print-card .p-footer {
+            margin-top: 20px;
+            text-align: right;
+            font-size: 0.6rem;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 8px;
+        }
+        .print-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .discord-card {
+            width: 560px;
+            background: #2b2d31;
+            padding: 0;
+            border-radius: 8px;
+            font-family: 'Whitney', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
+            color: #dbdee1;
+            overflow: hidden;
+        }
+        .discord-card .dc-top {
+            background: #1e1f22;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 1px solid #3f4147;
+        }
+        .discord-card .dc-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #5865F2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            flex-shrink: 0;
+        }
+        .discord-card .dc-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .discord-card .dc-subtitle {
+            font-size: 0.75rem;
+            color: #949ba4;
+        }
+        .discord-card .dc-body {
+            padding: 16px 20px;
+        }
+        .discord-card .dc-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .discord-card .dc-field {
+            flex: 1;
+            min-width: 100px;
+        }
+        .discord-card .dc-field .dc-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #949ba4;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+        .discord-card .dc-field .dc-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #dbdee1;
+        }
+        .discord-card .dc-status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .discord-card .dc-notes {
+            margin-top: 12px;
+            padding: 12px;
+            background: #1e1f22;
+            border-left: 3px solid #5865F2;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #b5bac1;
+        }
+        .discord-card .dc-footer {
+            padding: 12px 20px;
+            background: #1e1f22;
+            font-size: 0.65rem;
+            color: #5c636e;
+            text-align: right;
+            border-top: 1px solid #3f4147;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 1.5rem;
+            letter-spacing: 0.3px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--text);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--radius);
+            font-size: 0.8rem;
+            z-index: 200;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast.success {
+            background: var(--green);
+        }
+        .toast.error {
+            background: var(--red);
+        }
+
+        @media (max-width: 750px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .stats-inline {
+                margin-left: 0;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="top-bar">
+            <div class="brand">
+                <div class="brand-icon">◈</div>
+                <div>
+                    <span class="brand-name">Архив «Чистый код»</span>
+                    <span class="brand-version">v7.6</span>
+                </div>
+            </div>
+            <div class="status-dot">Система онлайн</div>
+        </div>
+
+        <div class="toolbar">
+            <div class="search-wrap">
+                <input type="text" id="searchInput" placeholder="Поиск по ID, имени, статусу, подразделению...">
+            </div>
+            <div class="filter-group" id="filterGroup">
+                <span class="filter-chip active" data-filter="all">Все</span>
+                <span class="filter-chip" data-filter="Чист">Чистые</span>
+                <span class="filter-chip" data-filter="Подозрительный">Подозр.</span>
+                <span class="filter-chip" data-filter="Дефектный">Дефектные</span>
+            </div>
+            <button class="btn btn-primary" id="addCloneBtn">+ Досье</button>
+            <div class="stats-inline">
+                <span id="totalStat">Всего: 0</span>
+                <span class="warn" id="overdueStat"></span>
+            </div>
+        </div>
+
+        <div class="table-shell">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:44px;"></th>
+                        <th>ID</th>
+                        <th>Имя</th>
+                        <th>Подразделение</th>
+                        <th>Статус</th>
+                        <th>Проверка</th>
+                        <th style="width:145px;">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="archiveBody">
+                    <tr><td colspan="7" class="empty-state">Загрузка...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="printSection"></div>
+        <div class="render-container" id="renderContainer"></div>
+        <div class="footer-note">Kamino Clone Registry · Отряд «Чистый код» · Конфиденциально</div>
+    </div>
+
+    <!-- Скрытое модальное окно настройки вебхука -->
+    <div class="webhook-modal-overlay" id="webhookModalOverlay">
+        <div class="webhook-modal">
+            <h3>🔗 Настройка Discord Webhook</h3>
+            <div class="hint">URL вебхука сохраняется только в локальном хранилище браузера.</div>
+            <input type="text" id="webhookUrlInput" placeholder="https://discord.com/api/webhooks/...">
+            <div class="btn-row">
+                <span class="webhook-status-inline" id="webhookStatusInline"></span>
+                <button class="btn" id="testWebhookBtn">Тест</button>
+                <button class="btn btn-primary" id="saveWebhookBtn">Сохранить</button>
+                <button class="btn" id="closeWebhookModalBtn">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h3 id="modalTitle">
+                Новое досье
+                <button type="button" class="btn btn-discord" id="sendDiscordFromModal" style="font-size:0.7rem; display:none;">⚡ Отправить в Discord</button>
+            </h3>
+            <form id="cloneForm">
+                <input type="hidden" id="editIndex" value="-1">
+                <input type="hidden" id="photoData" value="">
+                <div class="photo-row">
+                    <div class="photo-preview" id="photoPreview">
+                        <span class="ph-text">Фото</span>
+                    </div>
+                    <div>
+                        <label class="btn" style="cursor:pointer; font-size:0.7rem;">
+                            Загрузить
+                            <input type="file" id="photoInput" accept="image/*" style="display:none;">
+                        </label>
+                        <button type="button" class="btn btn-danger" id="removePhotoBtn" style="font-size:0.7rem;">Удалить</button>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ID клона</label>
+                        <input type="text" id="cloneId" placeholder="CT-5555" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Имя</label>
+                        <input type="text" id="cloneName" placeholder="Файвс" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Подразделение</label>
+                        <select id="cloneUnit">
+                            <option value="">— Не выбрано —</option>
+                            <option value="212-й батальон">212-й батальон</option>
+                            <option value="501-й легион">501-й легион</option>
+                            <option value="41-й элитный корпус">41-й элитный корпус</option>
+                            <option value="21-й корпус">21-й корпус</option>
+                            <option value="Кадетский корпус">Кадетский корпус</option>
+                            <option value="Дисциплинарный батальон">Дисциплинарный батальон</option>
+                            <option value="Гвардия">Гвардия</option>
+                            <option value="ИПК">ИПК</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Статус</label>
+                        <select id="cloneStatus">
+                            <option value="Чист">Чист</option>
+                            <option value="Подозрительный">Подозрительный</option>
+                            <option value="Дефектный">Дефектный</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Заметки</label>
+                    <textarea id="cloneNotes" placeholder="Диагноз, отклонения..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Дата проверки</label>
+                    <input type="date" id="cloneLastCheck">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn" id="closeModalBtn">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const STORAGE_KEY = 'clone_archive_units_v4';
+            const WEBHOOK_STORAGE = 'discord_webhook_hidden';
+
+            const defaultArchive = [
+                { id: 'CT-5555', name: 'Файвс', unit: '501-й легион', status: 'Дефектный', notes: 'Обнаружил чип-ингибитор. Склонность к мятежу.',
+                    lastCheck: '2025-03-15', photo: '' },
+                { id: 'CT-5385', name: 'Туп', unit: '501-й легион', status: 'Дефектный', notes: 'Эмоциональная нестабильность.',
+                    lastCheck: '2025-02-28', photo: '' },
+                { id: 'CC-1010', name: 'Фокс', unit: 'Гвардия', status: 'Чист', notes: 'Лоялен, под наблюдением.', lastCheck: '2025-04-20',
+                    photo: '' },
+                { id: 'CT-9904', name: 'Кроссхейр', unit: '41-й элитный корпус', status: 'Подозрительный', notes: 'Генная модификация.',
+                    lastCheck: '2025-01-10', photo: '' },
+                { id: 'RC-1207', name: 'Сев', unit: '21-й корпус', status: 'Чист', notes: 'В пределах нормы.', lastCheck: '2025-04-05',
+                    photo: '' },
+                { id: 'CT-1409', name: 'Эхо', unit: '212-й батальон', status: 'Подозрительный', notes: 'Кибер-интеграция.',
+                    lastCheck: '2025-03-01', photo: '' },
+                { id: 'CT-0001', name: 'Альфа', unit: 'Кадетский корпус', status: 'Чист', notes: 'Новобранец.', lastCheck: '2025-04-10',
+                    photo: '' },
+            ];
+
+            function loadArchive() {
+                const s = localStorage.getItem(STORAGE_KEY);
+                return s ? JSON.parse(s) : [...defaultArchive];
+            }
+
+            function saveArchive(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+            let archive = loadArchive();
+            let currentFilter = 'all';
+            let filtered = [...archive];
+
+            const body = document.getElementById('archiveBody');
+            const searchInput = document.getElementById('searchInput');
+            const filterGroup = document.getElementById('filterGroup');
+            const totalStat = document.getElementById('totalStat');
+            const overdueStat = document.getElementById('overdueStat');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const modalTitle = document.getElementById('modalTitle');
+            const cloneForm = document.getElementById('cloneForm');
+            const editIndexInput = document.getElementById('editIndex');
+            const photoDataInput = document.getElementById('photoData');
+            const photoInput = document.getElementById('photoInput');
+            const photoPreview = document.getElementById('photoPreview');
+            const removePhotoBtn = document.getElementById('removePhotoBtn');
+            const cloneIdInput = document.getElementById('cloneId');
+            const cloneNameInput = document.getElementById('cloneName');
+            const cloneUnitSelect = document.getElementById('cloneUnit');
+            const cloneStatusSelect = document.getElementById('cloneStatus');
+            const cloneNotesInput = document.getElementById('cloneNotes');
+            const cloneLastCheckInput = document.getElementById('cloneLastCheck');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const printSection = document.getElementById('printSection');
+            const renderContainer = document.getElementById('renderContainer');
+            const toast = document.getElementById('toast');
+
+            // Скрытый вебхук
+            const webhookModalOverlay = document.getElementById('webhookModalOverlay');
+            const webhookUrlInput = document.getElementById('webhookUrlInput');
+            const saveWebhookBtn = document.getElementById('saveWebhookBtn');
+            const testWebhookBtn = document.getElementById('testWebhookBtn');
+            const closeWebhookModalBtn = document.getElementById('closeWebhookModalBtn');
+            const webhookStatusInline = document.getElementById('webhookStatusInline');
+
+            // Загружаем сохранённый вебхук в скрытое поле
+            const savedWebhook = localStorage.getItem(WEBHOOK_STORAGE);
+            if (savedWebhook) {
+                webhookUrlInput.value = savedWebhook;
+                webhookStatusInline.textContent = '✓ Настроен';
+                webhookStatusInline.className = 'webhook-status-inline ok';
+            }
+
+            function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                    '"': '&quot;', "'": '&#039;' })[m]); }
+
+            function isOverdue(clone) {
+                if (!clone.lastCheck) return false;
+                return (new Date() - new Date(clone.lastCheck)) / (1000 * 60 * 60 * 24) > 30;
+            }
+
+            function badge(s) {
+                if (s === 'Дефектный') return '<span class="badge badge-defective">Дефект</span>';
+                if (s === 'Подозрительный') return '<span class="badge badge-suspicious">Подозр.</span>';
+                return '<span class="badge badge-clean">Чист</span>';
+            }
+
+            function photoCell(p) {
+                return p && p.startsWith('data:image') ?
+                    `<img src="${p}" alt="фото">` :
+                    '<div class="placeholder">👤</div>';
+            }
+
+            function showToast(msg, type = '') {
+                toast.textContent = msg;
+                toast.className = 'toast ' + type + ' show';
+                clearTimeout(toast._timeout);
+                toast._timeout = setTimeout(() => { toast.classList.remove('show'); }, 3000);
+            }
+
+            function getWebhookUrl() {
+                return localStorage.getItem(WEBHOOK_STORAGE) || '';
+            }
+
+            // Генерация Discord-карточки
+            function buildDiscordCardHTML(clone) {
+                const statusColor = clone.status === 'Дефектный' ? '#dc2626' :
+                    clone.status === 'Подозрительный' ? '#ca8a04' : '#16a34a';
+                const statusBg = clone.status === 'Дефектный' ? '#422' :
+                    clone.status === 'Подозрительный' ? '#442' : '#242';
+                const avatarContent = clone.photo && clone.photo.startsWith('data:image') ?
+                    `<img src="${clone.photo}" class="dc-avatar" alt="фото" style="border-radius:50%;">` :
+                    `<div class="dc-avatar">👤</div>`;
+                return `
+                <div class="discord-card">
+                    <div class="dc-top">
+                        ${avatarContent}
+                        <div>
+                            <div class="dc-title">${esc(clone.name)}</div>
+                            <div class="dc-subtitle">${esc(clone.id)}</div>
+                        </div>
+                    </div>
+                    <div class="dc-body">
+                        <div class="dc-row">
+                            <div class="dc-field">
+                                <div class="dc-label">Подразделение</div>
+                                <div class="dc-value">${esc(clone.unit || '—')}</div>
+                            </div>
+                            <div class="dc-field">
+                                <div class="dc-label">Статус</div>
+                                <span class="dc-status" style="background:${statusBg};color:${statusColor};">${esc(clone.status)}</span>
+                            </div>
+                            <div class="dc-field">
+                                <div class="dc-label">Проверка</div>
+                                <div class="dc-value">${esc(clone.lastCheck || '—')}</div>
+                            </div>
+                        </div>
+                        <div class="dc-notes"><strong>📝 Заметки:</strong><br>${esc(clone.notes || 'Нет записей.')}</div>
+                    </div>
+                    <div class="dc-footer">Отряд «Чистый код» · ${new Date().toLocaleDateString('ru-RU')}</div>
+                </div>`;
+            }
+
+            // Рендер в изображение и отправка
+            async function sendCardAsImage(clone) {
+                const webhookUrl = getWebhookUrl();
+                if (!webhookUrl) {
+                    showToast('❌ Вебхук не настроен (Ctrl+Shift+H)', 'error');
+                    return;
+                }
+                showToast('🎨 Рендеринг карточки...', '');
+                renderContainer.innerHTML = buildDiscordCardHTML(clone);
+                const cardElement = renderContainer.querySelector('.discord-card');
+                try {
+                    await new Promise(r => setTimeout(r, 200));
+                    const canvas = await html2canvas(cardElement, {
+                        scale: 2,
+                        backgroundColor: '#2b2d31',
+                        useCORS: true,
+                        allowTaint: true,
+                    });
+                    renderContainer.innerHTML = '';
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                    const formData = new FormData();
+                    formData.append('files[0]', blob, 'clone_card.png');
+                    formData.append('payload_json', JSON.stringify({
+                        content: `📁 **Досье клона: ${clone.id} — ${clone.name}**`
+                    }));
+                    const resp = await fetch(webhookUrl, { method: 'POST', body: formData });
+                    if (resp.ok) {
+                        showToast('✅ Карточка отправлена в Discord!', 'success');
+                    } else {
+                        const err = await resp.text();
+                        let msg = 'Unknown error';
+                        try { msg = JSON.parse(err).message; } catch (e) {}
+                        showToast('❌ Ошибка Discord: ' + msg, 'error');
+                    }
+                } catch (e) {
+                    renderContainer.innerHTML = '';
+                    showToast('❌ Ошибка рендеринга: ' + e.message, 'error');
+                }
+            }
+
+            async function testWebhook() {
+                const url = webhookUrlInput.value.trim();
+                if (!url) {
+                    showToast('❌ Введите URL вебхука', 'error');
+                    webhookStatusInline.textContent = '✗ Не указан';
+                    webhookStatusInline.className = 'webhook-status-inline err';
+                    return;
+                }
+                try {
+                    const resp = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ content: '🧪 Тест вебхука Архива «Чистый код». Успешно!' }),
+                    });
+                    if (resp.ok) {
+                        showToast('✅ Тест успешен!', 'success');
+                        webhookStatusInline.textContent = '✓ Подключён';
+                        webhookStatusInline.className = 'webhook-status-inline ok';
+                    } else {
+                        const err = await resp.text();
+                        showToast('❌ Ошибка: ' + (JSON.parse(err).message || 'Unknown'), 'error');
+                        webhookStatusInline.textContent = '✗ Ошибка';
+                        webhookStatusInline.className = 'webhook-status-inline err';
+                    }
+                } catch (e) {
+                    showToast('❌ Ошибка сети', 'error');
+                    webhookStatusInline.textContent = '✗ Нет связи';
+                    webhookStatusInline.className = 'webhook-status-inline err';
+                }
+            }
+
+            // Скрытое модальное окно вебхука
+            function openWebhookModal() {
+                webhookUrlInput.value = localStorage.getItem(WEBHOOK_STORAGE) || '';
+                webhookModalOverlay.classList.add('active');
+                webhookUrlInput.focus();
+            }
+
+            function closeWebhookModal() {
+                webhookModalOverlay.classList.remove('active');
+            }
+
+            saveWebhookBtn.addEventListener('click', () => {
+                const url = webhookUrlInput.value.trim();
+                if (url) {
+                    localStorage.setItem(WEBHOOK_STORAGE, url);
+                    showToast('✅ Webhook сохранён', 'success');
+                    webhookStatusInline.textContent = '✓ Сохранён';
+                    webhookStatusInline.className = 'webhook-status-inline ok';
+                } else {
+                    localStorage.removeItem(WEBHOOK_STORAGE);
+                    showToast('🗑️ Webhook удалён', '');
+                    webhookStatusInline.textContent = '';
+                    webhookStatusInline.className = 'webhook-status-inline';
+                }
+            });
+
+            testWebhookBtn.addEventListener('click', testWebhook);
+            closeWebhookModalBtn.addEventListener('click', closeWebhookModal);
+            webhookModalOverlay.addEventListener('click', e => {
+                if (e.target === webhookModalOverlay) closeWebhookModal();
+            });
+
+            // Горячие клавиши: Ctrl+Shift+H
+            document.addEventListener('keydown', e => {
+                if (e.ctrlKey && e.shiftKey && e.key === 'H') {
+                    e.preventDefault();
+                    openWebhookModal();
+                }
+            });
+
+            // Кнопка Discord из модалки
+            document.getElementById('sendDiscordFromModal')?.addEventListener('click', async () => {
+                const clone = {
+                    id: cloneIdInput.value.trim(),
+                    name: cloneNameInput.value.trim(),
+                    unit: cloneUnitSelect.value,
+                    status: cloneStatusSelect.value,
+                    notes: cloneNotesInput.value.trim(),
+                    lastCheck: cloneLastCheckInput.value,
+                    photo: photoDataInput.value,
+                };
+                if (!clone.id || !clone.name) { showToast('❌ Сначала заполните ID и Имя', 'error'); return; }
+                await sendCardAsImage(clone);
+            });
+
+            function applyFilters() {
+                const q = searchInput.value.trim().toLowerCase();
+                filtered = archive.filter(c => {
+                    if (currentFilter !== 'all' && c.status !== currentFilter) return false;
+                    if (q && !c.id.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q) && !(c
+                            .unit || '').toLowerCase().includes(q) && !c.status.toLowerCase().includes(q))
+                        return false;
+                    return true;
+                });
+                render();
+            }
+
+            function render() {
+                if (filtered.length === 0) {
+                    body.innerHTML = '<tr><td colspan="7" class="empty-state">Записи не найдены</td></tr>';
+                } else {
+                    body.innerHTML = filtered.map(c => {
+                        const idx = archive.indexOf(c);
+                        const warn = isOverdue(c) ? ' warning-row' : '';
+                        return `<tr class="${warn}">
+                            <td class="cell-photo">${photoCell(c.photo)}</td>
+                            <td><span class="id-link" data-action="edit" data-idx="${idx}">${esc(c.id)}</span></td>
+                            <td>${esc(c.name)}</td>
+                            <td><span class="unit-badge">${esc(c.unit || '—')}</span></td>
+                            <td>${badge(c.status)}</td>
+                            <td>${esc(c.lastCheck || '—')}${isOverdue(c) ? ' ⚠️' : ''}</td>
+                            <td>
+                                <div class="actions">
+                                    <button data-action="edit" data-idx="${idx}" title="Ред.">✎</button>
+                                    <button data-action="print" data-idx="${idx}" title="Печать">⎙</button>
+                                    <button data-action="discord" data-idx="${idx}" title="В Discord" class="btn-discord-sm">⚡</button>
+                                    <button data-action="delete" data-idx="${idx}" title="Удалить">✕</button>
+                                </div>
+                            </td>
+                        </tr>`;
+                    }).join('');
+                }
+                totalStat.textContent = `Всего: ${archive.length}`;
+                const overdue = archive.filter(isOverdue).length;
+                overdueStat.textContent = overdue ? `⚠ Просрочено: ${overdue}` : '';
+            }
+
+            function openModal(idx = -1) {
+                modalOverlay.classList.add('active');
+                photoDataInput.value = '';
+                photoPreview.innerHTML = '<span class="ph-text">Фото</span>';
+                photoInput.value = '';
+                if (idx >= 0 && idx < archive.length) {
+                    const c = archive[idx];
+                    modalTitle.innerHTML =
+                        'Редактировать досье <button type="button" class="btn btn-discord" id="sendDiscordFromModal" style="font-size:0.7rem;">⚡ Отправить в Discord</button>';
+                    editIndexInput.value = idx;
+                    cloneIdInput.value = c.id;
+                    cloneNameInput.value = c.name;
+                    cloneUnitSelect.value = c.unit || '';
+                    cloneStatusSelect.value = c.status;
+                    cloneNotesInput.value = c.notes || '';
+                    cloneLastCheckInput.value = c.lastCheck || '';
+                    if (c.photo) { photoDataInput.value = c.photo;
+                        photoPreview.innerHTML = `<img src="${c.photo}" alt="preview">`; }
+                    const newDiscordBtn = document.getElementById('sendDiscordFromModal');
+                    if (newDiscordBtn) {
+                        newDiscordBtn.addEventListener('click', async () => {
+                            const clone = {
+                                id: cloneIdInput.value.trim(),
+                                name: cloneNameInput.value.trim(),
+                                unit: cloneUnitSelect.value,
+                                status: cloneStatusSelect.value,
+                                notes: cloneNotesInput.value.trim(),
+                                lastCheck: cloneLastCheckInput.value,
+                                photo: photoDataInput.value,
+                            };
+                            if (!clone.id || !clone.name) { showToast('❌ Сначала заполните ID и Имя',
+                                    'error'); return; }
+                            await sendCardAsImage(clone);
+                        });
+                    }
+                } else {
+                    modalTitle.innerHTML =
+                        'Новое досье <button type="button" class="btn btn-discord" id="sendDiscordFromModal" style="font-size:0.7rem; display:none;">⚡ Отправить в Discord</button>';
+                    editIndexInput.value = '-1';
+                    cloneForm.reset();
+                    cloneLastCheckInput.value = new Date().toISOString().split('T')[0];
+                }
+            }
+
+            function closeModal() {
+                modalOverlay.classList.remove('active');
+                editIndexInput.value = '-1';
+            }
+
+            function saveClone(e) {
+                e.preventDefault();
+                const obj = {
+                    id: cloneIdInput.value.trim(),
+                    name: cloneNameInput.value.trim(),
+                    unit: cloneUnitSelect.value,
+                    status: cloneStatusSelect.value,
+                    notes: cloneNotesInput.value.trim(),
+                    lastCheck: cloneLastCheckInput.value || new Date().toISOString().split('T')[0],
+                    photo: photoDataInput.value || ''
+                };
+                if (!obj.id || !obj.name) { alert('ID и Имя обязательны'); return; }
+                const ei = parseInt(editIndexInput.value, 10);
+                if (ei >= 0 && ei < archive.length) archive[ei] = obj;
+                else archive.push(obj);
+                saveArchive(archive);
+                closeModal();
+                applyFilters();
+            }
+
+            function printCard(clone) {
+                const ph = clone.photo && clone.photo.startsWith('data:image') ?
+                    `<img src="${clone.photo}" class="p-photo" alt="фото">` :
+                    '<div class="p-photo" style="display:flex;align-items:center;justify-content:center;font-size:2rem;color:#cbd5e1;">👤</div>';
+                const sb = clone.status === 'Дефектный' ?
+                    'background:#fef2f2;color:#dc2626;border:1px solid #fecaca;' :
+                    clone.status === 'Подозрительный' ?
+                    'background:#fefce8;color:#ca8a04;border:1px solid #fef08a;' :
+                    'background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;';
+                printSection.innerHTML = `
+                <div class="print-card active" id="printCardContent">
+                    <div class="p-header">${ph}<div><div class="p-name">${esc(clone.name)}</div><div class="p-id">${esc(clone.id)}</div></div></div>
+                    <div class="p-grid">
+                        <div class="p-field"><label>Подразделение</label><span>${esc(clone.unit || '—')}</span></div>
+                        <div class="p-field"><label>Статус</label><span style="display:inline-block;padding:2px 8px;border-radius:3px;font-weight:600;font-size:0.7rem;${sb}">${esc(clone.status)}</span></div>
+                        <div class="p-field"><label>Проверка</label><span>${esc(clone.lastCheck || '—')}</span></div>
+                    </div>
+                    <div class="p-notes"><strong>Заметки:</strong><br>${esc(clone.notes || 'Нет записей.')}</div>
+                    <div class="p-footer">Сформировано: ${new Date().toLocaleDateString('ru-RU')} · Отряд «Чистый код»</div>
+                </div>
+                <div class="print-actions">
+                    <button class="btn btn-primary" onclick="window.print()">🖨️ Печать</button>
+                    <button class="btn btn-discord" id="printDiscordBtn">⚡ В Discord</button>
+                    <button class="btn" onclick="document.getElementById('printSection').innerHTML=''">Закрыть</button>
+                </div>`;
+                printSection.scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('printDiscordBtn')?.addEventListener('click', () => sendCardAsImage(clone));
+            }
+
+            body.addEventListener('click', e => {
+                const btn = e.target.closest('button');
+                const link = e.target.closest('.id-link');
+                let idx = null,
+                    act = null;
+                if (btn) { act = btn.dataset.action;
+                    idx = parseInt(btn.dataset.idx); } else if (link) { act = link.dataset.action;
+                    idx = parseInt(link.dataset.idx); }
+                if (isNaN(idx) || idx < 0 || idx >= archive.length) return;
+                if (act === 'edit') openModal(idx);
+                if (act === 'print') printCard(archive[idx]);
+                if (act === 'discord') sendCardAsImage(archive[idx]);
+                if (act === 'delete' && confirm(`Удалить ${archive[idx].id}?`)) { archive.splice(idx, 1);
+                    saveArchive(archive);
+                    applyFilters(); }
+            });
+
+            filterGroup.addEventListener('click', e => {
+                const chip = e.target.closest('.filter-chip');
+                if (!chip) return;
+                filterGroup.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                currentFilter = chip.dataset.filter;
+                applyFilters();
+            });
+
+            searchInput.addEventListener('input', applyFilters);
+            document.getElementById('addCloneBtn').addEventListener('click', () => openModal(-1));
+            closeModalBtn.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+            cloneForm.addEventListener('submit', saveClone);
+            photoInput.addEventListener('change', function() {
+                const f = this.files[0];
+                if (!f) return;
+                if (f.size > 2 * 1024 * 1024) { alert('Макс. 2 МБ');
+                    this.value = ''; return; }
+                const r = new FileReader();
+                r.onload = ev => { photoDataInput.value = ev.target.result;
+                    photoPreview.innerHTML = `<img src="${ev.target.result}" alt="preview">`; };
+                r.readAsDataURL(f);
+            });
+            removePhotoBtn.addEventListener('click', () => { photoDataInput.value = '';
+                photoInput.value = '';
+                photoPreview.innerHTML = '<span class="ph-text">Фото</span>'; });
+
+            saveArchive(archive);
+            applyFilters();
+        })();
+    </script>
+</body>
+</html>
